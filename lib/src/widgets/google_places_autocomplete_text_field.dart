@@ -232,6 +232,7 @@ class _GooglePlacesAutoCompleteTextFormFieldState
     subscription.cancel();
     subject.close();
     _focus.dispose();
+    _textEditingController.removeListener(_hidePredictionsWhenEmpty);
     if (_disposeTextEditingController) {
       _textEditingController.dispose();
     }
@@ -265,13 +266,7 @@ class _GooglePlacesAutoCompleteTextFormFieldState
 
     _disposeTextEditingController = widget.textEditingController == null;
 
-    _textEditingController.addListener(() {
-      if (_textEditingController.text.isEmpty) {
-        setState(() {
-          _showPredictions = false;
-        });
-      }
-    });
+    _textEditingController.addListener(_hidePredictionsWhenEmpty);
 
     if (widget.initialValue != null && widget.fetchSuggestionsForInitialValue) {
       subject.add(widget.initialValue!);
@@ -282,6 +277,14 @@ class _GooglePlacesAutoCompleteTextFormFieldState
     }
 
     super.initState();
+  }
+
+  void _hidePredictionsWhenEmpty() {
+    if (_textEditingController.text.isEmpty) {
+      setState(() {
+        _showPredictions = false;
+      });
+    }
   }
 
   @override
